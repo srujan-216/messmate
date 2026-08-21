@@ -5,7 +5,8 @@ import '../models/login_response.dart';
 import '../services/auth_service.dart';
 
 class AuthProvider extends ChangeNotifier {
-  final AuthService _authService = AuthService();
+  // Using AppProvider instead - this is legacy
+  late final AuthService _authService;
 
   LoginResponse? _loginResponse;
 

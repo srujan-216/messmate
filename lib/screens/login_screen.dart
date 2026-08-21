@@ -93,8 +93,7 @@ class _LoginScreenState extends State<LoginScreen>
       await prefs.setString("email", user["email"] ?? "");
       await prefs.setString("role", user["role"] ?? "");
 
-      // Initialize the new auth service with token
-      await provider.apiService.setToken(token);
+      // Token is stored in SharedPreferences above
 
       if (!mounted) return;
 

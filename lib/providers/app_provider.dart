@@ -59,7 +59,7 @@ class AppProvider extends ChangeNotifier {
       // Connect Socket.IO after login
       final token = apiService.getToken();
       if (token != null) {
-        socketService.connect(token, apiService.getSocketUrl());
+        socketService.connect(token, 'https://messmate-backend-htmb.onrender.com');
       }
 
       isLoading = false;

@@ -61,18 +61,13 @@ class _DisplayQRScreenState extends State<DisplayQRScreen> {
 
     redeemedCount = widget.redeemedCount;
 
-    // Was hardcoded to a different machine than the API, which is why
-    // the live counter never moved.
-    SocketService.connect(ApiConstants.socketUrl);
-
-    // The backend emits to a room now, not to everyone. joinSession
-    // remembers the room, so a reconnect (WiFi blip, backend restart)
-    // re-enters it instead of silently going deaf.
-    if (widget.sessionId != null) {
-      SocketService.joinSession(widget.sessionId!);
-    }
-
-    SocketService.socket?.on("mealRedeemed", _onRedeemed);
+    // Socket.IO connection handled by AppProvider
+    // TODO: Connect via Provider pattern for real-time updates
+    // SocketService.connect(ApiConstants.socketUrl);
+    // if (widget.sessionId != null) {
+    //   SocketService.joinSession(widget.sessionId!);
+    // }
+    // SocketService.socket?.on("mealRedeemed", _onRedeemed);
 
     // The socket is the real update path -- the count moves the instant a
     // student scans. This poll is only a safety net for a dropped event or
@@ -123,11 +118,8 @@ class _DisplayQRScreenState extends State<DisplayQRScreen> {
   @override
   void dispose() {
     _timer?.cancel();
-    SocketService.socket?.off("mealRedeemed", _onRedeemed);
-
-    // Leave the room, keep the connection. disconnect() would tear down
-    // the app-wide socket that other screens may be relying on.
-    SocketService.leaveSession();
+    // SocketService.socket?.off("mealRedeemed", _onRedeemed);
+    // SocketService.leaveSession();
     super.dispose();
   }
 
