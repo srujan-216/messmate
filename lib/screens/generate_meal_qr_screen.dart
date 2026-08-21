@@ -60,33 +60,12 @@ class _GenerateMealQRScreenState
   Future<void> loadMealStatuses() async {
     setState(() => isLoading = true);
 
-    final meals = [
-      "BREAKFAST",
-      "LUNCH",
-      "SNACKS",
-      "DINNER",
-    ];
-
-    final results = await Future.wait(
-      meals.map(
-        (meal) => MealService.getCurrentMeal(
-          token: widget.token,
-          mealName: meal,
-          sessionDate: formattedDate,
-        ),
-      ),
-    );
-
-    Map<String, dynamic> statuses = {};
-
-    for (int i = 0; i < meals.length; i++) {
-      statuses[meals[i]] = results[i];
-    }
-
+    // Status checking removed - backend doesn't have getCurrentMeal endpoint
+    // Admin can start any meal session directly
     if (!mounted) return;
 
     setState(() {
-      mealStatuses = statuses;
+      mealStatuses = {};
       isLoading = false;
     });
   }
@@ -466,8 +445,7 @@ class _GenerateMealQRScreenState
                     onPressed: () async {
                       final qrResult = await MealService.generateMealQR(
                         token: widget.token,
-                        mealName: mealValue,
-                        sessionDate: formattedDate,
+                        mealType: mealValue,
                       );
 
                       if (!context.mounted) return;
@@ -598,10 +576,11 @@ class _GenerateMealQRScreenState
                             ),
                           );
 
+                          final sessionId = (result["mealSession"]["sessionId"] ?? result["mealSession"]["_id"])?.toString();
+
                           final endResult = await MealService.endMealSession(
                             token: widget.token,
-                            mealName: mealValue,
-                            sessionDate: formattedDate,
+                            sessionId: sessionId ?? "",
                           );
 
                           if (!mounted) return;

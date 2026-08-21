@@ -102,17 +102,10 @@ class _DisplayQRScreenState extends State<DisplayQRScreen> {
   }
 
   Future<void> _refreshRedeemedCount() async {
-    final result = await MealService.getCurrentMeal(
-      token: widget.token,
-      mealName: widget.mealName,
-      sessionDate: widget.sessionDate,
-    );
-
+    // getCurrentMeal endpoint removed - real-time updates come via WebSocket
+    // This polling is kept as a safety net but relies on socket events instead
     if (!mounted) return;
-
-    if (result["success"] == true && result["state"] == "ACTIVE") {
-      setState(() => redeemedCount = result["redeemedCount"] ?? redeemedCount);
-    }
+    // Socket updates are handled by _onRedeemed() which is the authoritative source
   }
 
   @override

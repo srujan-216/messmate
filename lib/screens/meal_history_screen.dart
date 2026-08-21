@@ -79,30 +79,14 @@ class _MealHistoryScreenState
   }
 
   Future<void> loadHistory() async {
-    try {
-      final data = await MealService.getMealHistory(
-        token: widget.token,
-      );
+    // Meal history endpoint removed - backend doesn't provide this data
+    // In future, this can be fetched from the reports/daily endpoint instead
+    if (!mounted) return;
 
-      if (!mounted) return;
-
-      setState(() {
-        history = data["history"] ?? [];
-        isLoading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-
-      setState(() {
-        isLoading = false;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString()),
-        ),
-      );
-    }
+    setState(() {
+      history = [];
+      isLoading = false;
+    });
   }
 
 }
