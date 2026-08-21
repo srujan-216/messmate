@@ -84,6 +84,9 @@
     <div class="loading-text">Loading MessMate...</div>
   </div>
 
+  <!-- QR Scanner Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
   <script>
     // Register Service Worker for offline support
     if ('serviceWorker' in navigator) {
@@ -112,6 +115,79 @@
       deferredPrompt = e;
       console.log('✨ App can be installed');
     });
+
+    // Global QR Scanner
+    window.QRScanner = {
+      video: null,
+      canvas: null,
+      canvasContext: null,
+      stream: null,
+      scanning: false,
+
+      async start(onQRDetected) {
+        try {
+          const constraints = {
+            video: {
+              facingMode: 'environment',
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            }
+          };
+
+          this.stream = await navigator.mediaDevices.getUserMedia(constraints);
+
+          // Create video element
+          this.video = document.createElement('video');
+          this.video.srcObject = this.stream;
+          this.video.setAttribute('playsinline', true);
+          this.video.setAttribute('autoplay', true);
+          this.video.setAttribute('muted', true);
+
+          // Create canvas for QR detection
+          this.canvas = document.createElement('canvas');
+          this.canvasContext = this.canvas.getContext('2d');
+
+          this.video.onloadedmetadata = () => {
+            this.canvas.width = this.video.videoWidth;
+            this.canvas.height = this.video.videoHeight;
+            this.scanning = true;
+            this._scanFrame(onQRDetected);
+          };
+
+          console.log('✅ QR Scanner started');
+        } catch (err) {
+          console.error('❌ Camera error:', err.message);
+          throw err;
+        }
+      },
+
+      _scanFrame(callback) {
+        if (!this.scanning) return;
+
+        this.canvasContext.drawImage(this.video, 0, 0, this.canvas.width, this.canvas.height);
+        const imageData = this.canvasContext.getImageData(0, 0, this.canvas.width, this.canvas.height);
+
+        const code = jsQR(imageData.data, imageData.width, imageData.height, {
+          inversionAttempts: 'dontInvert'
+        });
+
+        if (code) {
+          console.log('✅ QR Code detected:', code.data);
+          this.scanning = false;
+          callback(code.data);
+        } else {
+          requestAnimationFrame(() => this._scanFrame(callback));
+        }
+      },
+
+      stop() {
+        this.scanning = false;
+        if (this.stream) {
+          this.stream.getTracks().forEach(track => track.stop());
+        }
+        console.log('⏹️ QR Scanner stopped');
+      }
+    };
   </script>
 
   <script src="flutter_bootstrap.js" async></script>

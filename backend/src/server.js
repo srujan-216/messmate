@@ -43,6 +43,8 @@ const walletRoutes = require('./routes/wallet');
 const redemptionRoutes = require('./routes/redemption');
 const adminRoutes = require('./routes/admin');
 const registrationRoutes = require('./routes/registration');
+const menuRoutes = require('./routes/menu');
+const reportsRoutes = require('./routes/reports');
 
 // Import Seed
 const seedTestUsers = require('./seeds/createTestUsers');
@@ -59,6 +61,8 @@ app.use('/api/bookings', bookingRoutes);
 app.use('/api/wallet', walletRoutes);
 app.use('/api/redemptions', redemptionRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/menu', menuRoutes);
+app.use('/api/reports', reportsRoutes);
 
 // 404 Handler
 app.use((req, res) => {

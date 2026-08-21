@@ -1,12 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
+const { authenticate } = require('../middleware/auth');
 const User = require('../models/User');
 const Wallet = require('../models/Wallet');
 
 router.post('/login', authController.login);
 router.post('/logout', authController.logout);
 router.post('/register', authController.register);
+router.put('/change-password', authenticate, authController.changePassword);
 
 // Debug endpoint - create test student
 router.post('/create-test-student', async (req, res) => {
