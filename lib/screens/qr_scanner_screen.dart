@@ -25,20 +25,36 @@ class QRScannerScreen extends StatefulWidget {
 class _QRScannerScreenState extends State<QRScannerScreen> {
   late MobileScannerController controller;
   bool _isScanning = false;
+  bool _isMobile = false;
   final TextEditingController _qrInputController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    if (!kIsWeb) {
-      controller = MobileScannerController();
+    _isMobile = !kIsWeb;
+
+    if (_isMobile) {
+      try {
+        controller = MobileScannerController(
+          autoStart: true,
+          returnImage: false,
+        );
+        print("📱 Mobile camera controller initialized");
+      } catch (e) {
+        print("❌ Error initializing camera: $e");
+        _isMobile = false;
+      }
     }
   }
 
   @override
   void dispose() {
-    if (!kIsWeb) {
-      controller.dispose();
+    if (_isMobile) {
+      try {
+        controller.dispose();
+      } catch (e) {
+        print("Error disposing camera: $e");
+      }
     }
     _qrInputController.dispose();
     super.dispose();
@@ -51,22 +67,30 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
       return;
     }
 
+    print("🔵 Attempting to redeem meal with QR: $qrCode");
     setState(() => _isScanning = true);
 
     try {
       final appProvider = context.read<AppProvider>();
+      print("🔵 Calling redeemMeal API...");
       final result = await appProvider.apiService.redeemMeal(qrCode);
 
+      print("🟢 Meal redeemed successfully! Remaining tokens: ${result.remainingTokens}");
       if (mounted) {
         ErrorHandler.showSuccess(
           context,
           'Meal redeemed successfully!\nRemaining tokens: ${result.remainingTokens}',
         );
-        Navigator.pop(context, true);
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (mounted) {
+            Navigator.pop(context, true);
+          }
+        });
       }
     } catch (e) {
+      print("🔴 Redemption error: ${e.toString()}");
       if (mounted) {
-        ErrorHandler.showError(context, 'Error: ${e.toString()}');
+        ErrorHandler.showError(context, 'Redemption failed: ${e.toString()}');
         setState(() => _isScanning = false);
       }
     }
@@ -74,7 +98,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb) {
+    if (!_isMobile) {
       return _buildWebInputForm();
     }
 
@@ -82,6 +106,18 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
       appBar: AppBar(
         title: const Text('Scan QR Code'),
         elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.lightbulb_outline),
+            onPressed: () async {
+              try {
+                await controller.toggleTorch();
+              } catch (e) {
+                print("Error toggling torch: $e");
+              }
+            },
+          ),
+        ],
       ),
       body: MobileScanner(
         controller: controller,
@@ -89,14 +125,18 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
           if (_isScanning) return;
 
           final List<Barcode> barcodes = capture.barcodes;
+          print("📱 Detected ${barcodes.length} barcode(s)");
           for (final barcode in barcodes) {
             final String? code = barcode.rawValue;
-            if (code != null) {
+            print("📱 Barcode value: $code");
+            if (code != null && code.isNotEmpty) {
               await _redeemMeal(code);
+              break; // Process only first valid barcode
             }
           }
         },
         errorBuilder: (context, error, child) {
+          print("❌ Scanner error: $error");
           return Scaffold(
             appBar: AppBar(
               title: const Text('QR Code Scanner'),
@@ -108,16 +148,16 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
                   const Icon(Icons.camera_alt_outlined, size: 64, color: Colors.red),
                   const SizedBox(height: 24),
                   const Text(
-                    'Camera Permission Required',
+                    'Camera Error',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 32),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
                     child: Text(
-                      'Please grant camera permission to use the QR scanner.',
+                      'Error: ${error.toString()}\n\nPlease grant camera permission.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 16, color: Colors.grey),
+                      style: const TextStyle(fontSize: 14, color: Colors.grey),
                     ),
                   ),
                   const SizedBox(height: 32),
@@ -126,24 +166,21 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
                     icon: const Icon(Icons.arrow_back),
                     label: const Text('Back'),
                   ),
+                  const SizedBox(height: 12),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      setState(() {
+                        _isMobile = false;
+                      });
+                    },
+                    icon: const Icon(Icons.edit),
+                    label: const Text('Manual Input'),
+                  ),
                 ],
               ),
             ),
           );
         },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          await controller.toggleTorch();
-        },
-        child: ValueListenableBuilder(
-          valueListenable: controller.torchState,
-          builder: (context, state, child) {
-            return Icon(
-              state == TorchState.on ? Icons.flash_on : Icons.flash_off,
-            );
-          },
-        ),
       ),
     );
   }
