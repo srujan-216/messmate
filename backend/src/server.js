@@ -29,7 +29,11 @@ mongoose.connect(process.env.MONGODB_URI, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
 })
-.then(() => console.log('✅ MongoDB connected'))
+.then(() => {
+  console.log('✅ MongoDB connected');
+  // Seed test users
+  seedTestUsers();
+})
 .catch(err => console.log('❌ MongoDB connection error:', err));
 
 // Import Routes
@@ -38,6 +42,9 @@ const bookingRoutes = require('./routes/booking');
 const walletRoutes = require('./routes/wallet');
 const redemptionRoutes = require('./routes/redemption');
 const adminRoutes = require('./routes/admin');
+
+// Import Seed
+const seedTestUsers = require('./seeds/createTestUsers');
 
 // Health Check
 app.get('/api/health', (req, res) => {
