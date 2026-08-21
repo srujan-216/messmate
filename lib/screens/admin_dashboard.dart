@@ -170,10 +170,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CollegeHeader(subtitle: "Hostel Mess"),
-
-            const SizedBox(height: 20),
-
             Text(
               adminName.isEmpty ? 'Welcome, Admin' : 'Welcome, $adminName',
               style: const TextStyle(
