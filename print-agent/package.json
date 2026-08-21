@@ -1,0 +1,19 @@
+{
+  "name": "messmate-print-agent",
+  "version": "1.0.0",
+  "description": "Prints MessMate token slips on the mess counter's USB thermal printer. Connects out to the MessMate backend; never listens on a port.",
+  "main": "agent.js",
+  "scripts": {
+    "start": "node agent.js",
+    "install-service": "node install-service.js",
+    "uninstall-service": "node uninstall-service.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "socket.io-client": "^4.8.1"
+  },
+  "devDependencies": {
+    "node-windows": "^1.0.0-beta.8"
+  },
+  "private": true
+}

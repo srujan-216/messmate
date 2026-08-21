@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>MessMate</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>messmate</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+
+	<!-- ============================================================
+	     PERMISSIONS
+
+	     iOS shows these sentences verbatim in the permission prompt,
+	     and App Review reads them. A missing string is not a warning:
+	     the app crashes the moment it touches that hardware. A vague
+	     one ("this app needs camera access") gets rejected.
+	     ============================================================ -->
+
+	<key>NSCameraUsageDescription</key>
+	<string>MessMate uses the camera to scan the QR code displayed at the mess counter, which is how you collect a booked meal.</string>
+
+	<!-- iOS 14 and later prompt before an app may talk to devices on
+	     the same Wi-Fi network. The counter PC that runs the MessMate
+	     server is exactly that, so without this the app cannot reach
+	     the backend on campus and every screen fails to load. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>MessMate connects to the mess counter server on your college Wi-Fi to load your meal tokens and bookings.</string>
+
+	<!-- ============================================================
+	     APP TRANSPORT SECURITY
+
+	     iOS blocks plain HTTP by default. The backend is currently
+	     reached at http://192.168.x.x:5000, so without this exception
+	     every request fails silently on a real iPhone even though the
+	     same build works fine in the simulator on Chrome.
+
+	     NSAllowsLocalNetworking permits HTTP to local addresses ONLY.
+	     It does not open up the public internet, which matters:
+	     NSAllowsArbitraryLoads would, and App Review asks you to
+	     justify it. Once the server is behind HTTPS this whole block
+	     can be deleted.
+	     ============================================================ -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>
