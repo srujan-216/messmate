@@ -15,6 +15,7 @@ import 'generate_meal_qr_screen.dart';
 import 'admin_tokens_screen.dart';
 import 'daily_bookings_screen.dart';
 import 'change_admin_password_screen.dart';
+import 'manage_registrations_screen.dart';
 
 import '../widgets/branding.dart';
 
@@ -236,6 +237,15 @@ class _AdminDashboardState extends State<AdminDashboard> {
               title: 'Manage Students',
               subtitle: 'Create and manage student accounts',
               onTap: () => _open(_StudentsHub(token: widget.token)),
+            ),
+
+            const SizedBox(height: 16),
+
+            _dashboardCard(
+              icon: Icons.assignment_ind,
+              title: 'Pending Registrations',
+              subtitle: 'Review and approve student registrations',
+              onTap: () => _open(ManageRegistrationsScreen(token: widget.token)),
             ),
 
             const SizedBox(height: 16),

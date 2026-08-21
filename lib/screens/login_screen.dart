@@ -11,6 +11,7 @@ import '../theme.dart';
 import 'admin_dashboard.dart';
 import 'student_dashboard.dart';
 import 'change_password_screen.dart';
+import 'signup_screen.dart';
 
 /// Login.
 ///
@@ -295,11 +296,28 @@ class _LoginScreenState extends State<LoginScreen>
 
                       _fade(
                         5,
-                        Text(
-                          "Use the temporary password the mess admin emailed you. "
-                          "You'll set your own on the way in.",
-                          textAlign: TextAlign.center,
-                          style: AppTheme.bodyMuted.copyWith(fontSize: 13.5),
+                        Column(
+                          children: [
+                            Text(
+                              "Use the temporary password the mess admin emailed you. "
+                              "You'll set your own on the way in.",
+                              textAlign: TextAlign.center,
+                              style: AppTheme.bodyMuted.copyWith(fontSize: 13.5),
+                            ),
+                            const SizedBox(height: 20),
+                            OutlinedButton.icon(
+                              onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => const SignupScreen()),
+                              ),
+                              icon: const Icon(Icons.person_add_outlined),
+                              label: const Text("Create New Account"),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppTheme.saffron,
+                                side: BorderSide(color: AppTheme.saffron),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
