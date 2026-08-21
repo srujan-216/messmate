@@ -53,6 +53,10 @@ class BookingService {
     required bool snacks,
     required bool dinner,
   }) async {
+    // Get tomorrow's date in ISO format
+    final tomorrow = DateTime.now().add(const Duration(days: 1));
+    final date = tomorrow.toIso8601String().split('T')[0];
+
     final response = await http.post(
       Uri.parse("${ApiConstants.baseUrl}/bookings"),
       headers: {
@@ -60,6 +64,7 @@ class BookingService {
         "Content-Type": "application/json",
       },
       body: jsonEncode({
+        "date": date,
         "breakfast": breakfast,
         "lunch": lunch,
         "snacks": snacks,

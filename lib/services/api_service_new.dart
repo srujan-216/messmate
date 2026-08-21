@@ -113,7 +113,7 @@ class UserModel {
   final String id, name, email, role;
   UserModel({required this.id, required this.name, required this.email, required this.role});
   factory UserModel.fromJson(Map<String, dynamic> j) =>
-    UserModel(id: j['_id'] ?? '', name: j['name'] ?? '', email: j['email'] ?? '', role: j['role'] ?? 'student');
+    UserModel(id: j['_id'] ?? '', name: j['fullName'] ?? '', email: j['email'] ?? '', role: j['role'] ?? 'student');
 }
 
 class MealModel {

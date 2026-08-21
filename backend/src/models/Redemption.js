@@ -5,7 +5,7 @@ const RedemptionSchema = new mongoose.Schema(
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     mealType: {
       type: String,
-      enum: ['BREAKFAST', 'breakfast', 'LUNCH', 'lunch', 'SNACKS', 'snacks', 'DINNER', 'dinner'],
+      enum: ['BREAKFAST', 'LUNCH', 'SNACKS', 'DINNER'],
       required: true
     },
     qrCode: String,

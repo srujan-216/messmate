@@ -39,18 +39,18 @@ class MealService {
 
   static Future<Map<String, dynamic>> redeemMeal({
     required String token,
-    required String mealName,
-    required String qrToken,
+    required String qrCode,
+    required String mealType,
   }) async {
     final response = await http.post(
-      Uri.parse("$baseUrl/meals/redeem"),
+      Uri.parse("$baseUrl/redemptions"),
       headers: {
         "Content-Type": "application/json",
         "Authorization": "Bearer $token",
       },
       body: jsonEncode({
-        "mealName": mealName,
-        "qrToken": qrToken,
+        "qrCode": qrCode,
+        "mealType": mealType,
       }),
     );
 
@@ -66,18 +66,10 @@ class MealService {
     };
   }
 
-  /// Starts a meal session and returns its QR token.
-  ///
-  /// Hits /meals/start-session. The old /meals/generate endpoint was a
-  /// duplicate of this with a different token scheme and no route
-  /// registered -- it 404'd. Method name kept so callers don't change.
-  ///
-  /// The response is normalised into a `mealSession` object so
-  /// GenerateMealQRScreen and DisplayQRScreen keep working unchanged.
+  /// Starts a meal session and returns its QR code.
   static Future<Map<String, dynamic>> generateMealQR({
     required String token,
-    required String mealName,
-    required String sessionDate,
+    required String mealType,
   }) async {
     final response = await http.post(
       Uri.parse("$baseUrl/meals/start-session"),
@@ -86,24 +78,23 @@ class MealService {
         "Authorization": "Bearer $token",
       },
       body: jsonEncode({
-        "meal": mealName,
-        "sessionDate": sessionDate,
+        "mealType": mealType,
       }),
     );
 
     final data = jsonDecode(response.body);
 
     if (response.statusCode == 200 || response.statusCode == 201) {
-      final session = data["data"] ?? {};
-      final returnedDate = session["sessionDate"] ?? sessionDate;
+      final session = data["session"] ?? {};
+      final returnedDate = session["date"] ?? DateTime.now().toString();
 
       return {
         "success": true,
         "data": {
           "mealSession": {
-            "sessionId": session["sessionId"],
-            "mealName": session["meal"] ?? mealName,
-            "qrToken": session["sessionToken"],
+            "sessionId": session["_id"],
+            "mealName": session["mealType"],
+            "qrToken": session["qrCode"],
             "sessionDate": returnedDate,
             "day": _dayNameFrom(returnedDate),
           },
@@ -141,19 +132,14 @@ class MealService {
 
   static Future<Map<String, dynamic>> endMealSession({
     required String token,
-    required String mealName,
-    required String sessionDate,
+    required String sessionId,
   }) async {
     final response = await http.post(
-      Uri.parse("$baseUrl/meals/end"),
+      Uri.parse("$baseUrl/meals/end-session/$sessionId"),
       headers: {
         "Content-Type": "application/json",
         "Authorization": "Bearer $token",
       },
-      body: jsonEncode({
-        "mealName": mealName,
-        "sessionDate": sessionDate,
-      }),
     );
 
     final data = jsonDecode(response.body);
@@ -190,7 +176,7 @@ class MealService {
     required String token,
   }) async {
     final response = await http.get(
-      Uri.parse('$baseUrl/meals/admin-overview'),
+      Uri.parse('$baseUrl/admin/stats'),
       headers: {'Authorization': 'Bearer $token'},
     );
 
@@ -209,7 +195,7 @@ class MealService {
     required String date,
   }) async {
     final response = await http.get(
-      Uri.parse("$baseUrl/admin/redemptions?date=$date"),
+      Uri.parse("$baseUrl/reports/daily?date=$date"),
       headers: {"Authorization": "Bearer $token"},
     );
 
