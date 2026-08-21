@@ -14,11 +14,11 @@ dependencies:
   cupertino_icons: ^1.0.8
   http: ^1.2.1
   shared_preferences: ^2.2.3
-  # mobile_scanner: ^7.0.1  # Removed - incompatible with web, use qr_flutter for displaying QR codes
+  mobile_scanner: ^3.5.0
+  qr_code_scanner: ^1.0.1
   provider: ^6.1.2
   qr_flutter: ^4.1.0
   intl: ^0.20.3
-  # qr_scanner_overlay: ^0.0.2  # Removed - only needed with mobile_scanner
   socket_io_client: ^3.1.6
   url_launcher: ^6.3.0
   flutter_secure_storage: ^9.0.0
