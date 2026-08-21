@@ -184,7 +184,7 @@ class _SignupScreenState extends State<SignupScreen> {
               controller: roomNumberController,
               decoration: const InputDecoration(
                 labelText: 'Hostel Room Number',
-                prefixIcon: Icon(Icons.door_back_outlined),
+                prefixIcon: Icon(Icons.meeting_room_outlined),
                 hintText: 'e.g., A-101',
               ),
               textInputAction: TextInputAction.next,
@@ -271,7 +271,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 children: [
                   Text(
                     '📋 Registration Process',
-                    style: AppTheme.bodyBold,
+                    style: AppTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -279,7 +279,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     '2. Admin reviews your details\n'
                     '3. Get approval notification\n'
                     '4. Login with your credentials',
-                    style: AppTheme.bodySmall,
+                    style: AppTheme.body,
                   ),
                 ],
               ),

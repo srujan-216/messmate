@@ -229,7 +229,7 @@ class _ManageRegistrationsScreenState extends State<ManageRegistrationsScreen> {
                                         const SizedBox(height: 4),
                                         Text(
                                           reg['email'] ?? 'No email',
-                                          style: AppTheme.bodySmall.copyWith(
+                                          style: AppTheme.body.copyWith(
                                             color: Colors.grey.shade600,
                                           ),
                                         ),
@@ -320,8 +320,8 @@ class _ManageRegistrationsScreenState extends State<ManageRegistrationsScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: AppTheme.bodySmall.copyWith(color: Colors.grey.shade600)),
-          Text(value, style: AppTheme.bodySmall.copyWith(fontWeight: FontWeight.w600)),
+          Text(label, style: AppTheme.body.copyWith(color: Colors.grey.shade600)),
+          Text(value, style: AppTheme.body.copyWith(fontWeight: FontWeight.w600)),
         ],
       ),
     );

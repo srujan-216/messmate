@@ -215,7 +215,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
               CrossAxisAlignment.start,
           children: [
 
-            const CollegeHeader(subtitle: "Hostel Mess"),
+            CollegeHeader(subtitle: "Hostel Mess"),
 
             const SizedBox(height: 18),
 
