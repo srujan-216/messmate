@@ -108,29 +108,7 @@ class MealService {
     };
   }
 
-  static Future<Map<String, dynamic>> getCurrentMeal({
-    required String token,
-    required String mealName,
-    required String sessionDate,
-  }) async {
-    final response = await http.get(
-      Uri.parse(
-        "$baseUrl/meals/current?mealName=$mealName&sessionDate=$sessionDate",
-      ),
-      headers: {"Authorization": "Bearer $token"},
-    );
-
-    final data = jsonDecode(response.body);
-
-    if (response.statusCode == 200) return data;
-
-    return {
-      "success": false,
-      "message": data["message"] ?? "Something went wrong",
-    };
-  }
-
-  static Future<Map<String, dynamic>> endMealSession({
+static Future<Map<String, dynamic>> endMealSession({
     required String token,
     required String sessionId,
   }) async {
@@ -154,25 +132,7 @@ class MealService {
     };
   }
 
-  static Future<Map<String, dynamic>> getMealHistory({
-    required String token,
-  }) async {
-    final response = await http.get(
-      Uri.parse("$baseUrl/meals/history"),
-      headers: {"Authorization": "Bearer $token"},
-    );
-
-    final data = jsonDecode(response.body);
-
-    if (response.statusCode == 200) return data;
-
-    return {
-      "success": false,
-      "message": data["message"] ?? "Something went wrong",
-    };
-  }
-
-  static Future<Map<String, dynamic>> getAdminOverview({
+static Future<Map<String, dynamic>> getAdminOverview({
     required String token,
   }) async {
     final response = await http.get(
@@ -186,9 +146,6 @@ class MealService {
 
     throw Exception(data['message'] ?? 'Failed to load overview');
   }
-
-  // getPurchases() removed -- it hit /admin/purchases, a leftover from the
-  // abandoned payment version. That route does not exist.
 
   static Future<Map<String, dynamic>> getRecentRedemptions({
     required String token,
@@ -206,18 +163,4 @@ class MealService {
     throw Exception(data["message"] ?? "Failed to load Daily Meal Register");
   }
 
-  static Future<Map<String, dynamic>> getAdminMealHistory({
-    required String token,
-  }) async {
-    final response = await http.get(
-      Uri.parse("$baseUrl/meals/admin-history"),
-      headers: {"Authorization": "Bearer $token"},
-    );
-
-    final data = jsonDecode(response.body);
-
-    if (response.statusCode == 200) return data;
-
-    throw Exception(data["message"] ?? "Failed to load meal history");
-  }
 }
