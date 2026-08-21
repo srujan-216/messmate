@@ -1,0 +1,43 @@
+name: Flutter Build & Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.0'
+          channel: 'stable'
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build web
+        run: flutter build web --release
+        env:
+          API_URL: https://messmate-backend-htmb.onrender.com
+          SOCKET_URL: https://messmate-backend-htmb.onrender.com
+
+      - name: Configure git
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+
+      - name: Add build/web to git
+        run: |
+          git add build/web -f
+          git commit -m "chore: update Flutter web build [skip ci]" || echo "No changes to commit"
+
+      - name: Push build artifacts
+        run: git push origin main || echo "No changes to push"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

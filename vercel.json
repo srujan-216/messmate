@@ -1,5 +1,5 @@
 {
-  "buildCommand": "flutter build web --release",
+  "buildCommand": "echo 'Flutter build done by GitHub Actions'",
   "outputDirectory": "build/web",
   "rewrites": [
     {
