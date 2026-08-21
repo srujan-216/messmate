@@ -7,7 +7,7 @@ import 'api_client.dart' as http;
 import '../constants/api_constants.dart';
 
 class MealService {
-  static const String baseUrl = ApiConstants.baseUrl;
+  static String get baseUrl => ApiConstants.baseUrl;
 
   static const List<String> _weekdays = [
     "Monday",

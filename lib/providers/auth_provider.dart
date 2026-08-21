@@ -24,10 +24,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final response = await _authService.login(
-        userId: userId,
-        password: password,
-      );
+      final response = await _authService.login(userId, password);
 
       _loginResponse = response;
 
