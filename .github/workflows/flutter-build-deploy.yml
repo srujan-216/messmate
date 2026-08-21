@@ -24,17 +24,10 @@ jobs:
           API_URL: https://messmate-backend-htmb.onrender.com
           SOCKET_URL: https://messmate-backend-htmb.onrender.com
 
-      - name: Configure git
+      - name: Deploy to Vercel
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-
-      - name: Add build/web to git
-        run: |
-          git add build/web -f
-          git commit -m "chore: update Flutter web build [skip ci]" || echo "No changes to commit"
-
-      - name: Push build artifacts
-        run: git push origin main || echo "No changes to push"
+          npm i -g vercel
+          vercel deploy --prod --token=${{ secrets.VERCEL_TOKEN }}
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
