@@ -3,6 +3,11 @@ import 'api_service_new.dart';
 
 class ErrorHandler {
   static String getMsg(dynamic e) {
+    // If it's already a string, return it directly
+    if (e is String) {
+      return e;
+    }
+
     if (e is ApiException) {
       return switch (e.statusCode) {
         401 => 'Session expired. Login again.',
@@ -13,18 +18,28 @@ class ErrorHandler {
         _ => e.message,
       };
     }
-    return 'Error. Try again.';
+
+    return e.toString();
   }
 
   static void showError(BuildContext context, dynamic e) {
+    final message = getMsg(e);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(getMsg(e)), backgroundColor: Colors.red, duration: const Duration(seconds: 3)),
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+        duration: const Duration(seconds: 3),
+      ),
     );
   }
 
   static void showSuccess(BuildContext context, String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: Colors.green, duration: const Duration(seconds: 2)),
+      SnackBar(
+        content: Text(msg),
+        backgroundColor: Colors.green,
+        duration: const Duration(seconds: 2),
+      ),
     );
   }
 }

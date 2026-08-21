@@ -285,13 +285,13 @@ class QRScannerOverlayPainter extends CustomPainter {
       Path.combine(
         PathOperation.difference,
         Path()..addRect(Rect.fromLTWH(0, 0, size.width, size.height)),
-        Path()..addRRect(RRect.fromRectAndRadius(rect, 10)),
+        Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(10))),
       ),
       shadowPaint,
     );
 
     // Draw frame
-    canvas.drawRRect(RRect.fromRectAndRadius(rect, 10), paint);
+    canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(10)), paint);
 
     // Draw corner brackets
     const cornerLength = 40.0;
