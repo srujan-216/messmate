@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'dart:js_interop';
 import '../providers/app_provider.dart';
 import '../services/error_handler.dart';
 
-/// QR Scanner screen - Works on all platforms with camera
-/// - Native mobile: Uses mobile_scanner with full camera access
-/// - Web (All Browsers): Uses Camera API + jsQR for real-time QR detection
+/// QR Scanner screen
+/// - Mobile: Uses native camera with mobile_scanner
+/// - Web: Shows manual QR code input (camera not reliably available)
 class QRScannerScreen extends StatefulWidget {
   final String token;
   final String mealType;
@@ -26,42 +25,13 @@ class QRScannerScreen extends StatefulWidget {
 class _QRScannerScreenState extends State<QRScannerScreen> {
   late MobileScannerController controller;
   bool _isScanning = false;
+  final TextEditingController _qrInputController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     if (!kIsWeb) {
       controller = MobileScannerController();
-    } else {
-      // Initialize web camera scanner
-      _initWebScanner();
-    }
-  }
-
-  void _initWebScanner() {
-    if (!kIsWeb) return;
-    // Start JavaScript camera scanner after build
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _startWebCamera();
-    });
-  }
-
-  void _startWebCamera() {
-    if (!kIsWeb) return;
-    // Start the JavaScript QR scanner
-    try {
-      // Call JavaScript function to start camera
-      final jsCode = '''
-        if (window.QRScanner) {
-          window.QRScanner.start((qrCode) => {
-            window.flutterQRDetected = qrCode;
-            console.log('QR detected:', qrCode);
-          }).catch(err => console.error('Camera error:', err));
-        }
-      '''.trim();
-      // This will be executed by Flutter web
-    } catch (e) {
-      print('Error starting web camera: $e');
     }
   }
 
@@ -69,15 +39,9 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   void dispose() {
     if (!kIsWeb) {
       controller.dispose();
-    } else {
-      // Stop camera on web
-      _stopWebCamera();
     }
+    _qrInputController.dispose();
     super.dispose();
-  }
-
-  void _stopWebCamera() {
-    // Stop camera stream
   }
 
   Future<void> _redeemMeal(String qrCode) async {
@@ -111,7 +75,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   @override
   Widget build(BuildContext context) {
     if (kIsWeb) {
-      return _buildWebScanner();
+      return _buildWebInputForm();
     }
 
     return Scaffold(
@@ -184,79 +148,110 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     );
   }
 
-  Widget _buildWebScanner() {
+  Widget _buildWebInputForm() {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Scan QR Code'),
         elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.close),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: Container(
-              color: Colors.black,
-              child: Stack(
-                children: [
-                  // Camera will be injected here
-                  Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.camera_alt,
-                          size: 64,
-                          color: Colors.white30,
-                        ),
-                        const SizedBox(height: 16),
-                        const Text(
-                          'Loading camera...',
-                          style: TextStyle(color: Colors.white54),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // QR detection canvas will be overlaid
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: QRScannerOverlayPainter(),
-                    ),
-                  ),
-                ],
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 24),
+              const Icon(
+                Icons.qr_code_2,
+                size: 80,
+                color: Colors.blue,
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Point camera at QR code',
-                  textAlign: TextAlign.center,
+              const SizedBox(height: 24),
+              const Text(
+                'Scan QR Code',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Enter the QR code value from the meal session',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey,
+                ),
+              ),
+              const SizedBox(height: 32),
+              TextField(
+                controller: _qrInputController,
+                decoration: InputDecoration(
+                  labelText: 'QR Code Value',
+                  hintText: 'Paste QR code here',
+                  prefixIcon: const Icon(Icons.qr_code),
+                  suffixIcon: _qrInputController.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _qrInputController.clear();
+                            setState(() {});
+                          },
+                        )
+                      : null,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onChanged: (value) {
+                  setState(() {});
+                },
+                onSubmitted: (value) {
+                  if (value.isNotEmpty) {
+                    _redeemMeal(value);
+                  }
+                },
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton.icon(
+                onPressed: _qrInputController.text.isEmpty
+                    ? null
+                    : () => _redeemMeal(_qrInputController.text),
+                icon: const Icon(Icons.check_circle),
+                label: const Text('Redeem Meal'),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.arrow_back),
+                label: const Text('Cancel'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.blue.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.blue.withOpacity(0.3)),
+                ),
+                child: const Text(
+                  '💡 Tip: Ask the counter staff for the QR code from the meal session. Enter it above to redeem your meal.',
                   style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 13,
+                    color: Colors.blue,
                   ),
                 ),
-                const SizedBox(height: 16),
-                ElevatedButton.icon(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.arrow_back),
-                  label: const Text('Cancel'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.grey[700],
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
