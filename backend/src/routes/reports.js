@@ -1,10 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const reportController = require('../controllers/reportController');
-const { authenticate, authorize } = require('../middleware/auth');
+const { authMiddleware, adminMiddleware } = require('../middleware/auth');
 
 // All reports require admin authentication
-router.use(authenticate, authorize('ADMIN'));
+router.use(authMiddleware, adminMiddleware);
 
 // Summary reports
 router.get('/daily-summary', reportController.getDailySummary);

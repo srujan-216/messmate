@@ -4,7 +4,7 @@ const Wallet = require('../models/Wallet');
 exports.redeemMeal = async (req, res) => {
   try {
     const { qrCode, mealType, sessionId } = req.body;
-    const userId = req.user.id;
+    const userId = req.userId;
 
     // QR Code can contain meal type info like "MEAL_LUNCH_20240821" or just a code
     let meal = mealType;
@@ -84,7 +84,7 @@ exports.redeemMeal = async (req, res) => {
 
 exports.getRedemptions = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.userId;
     const redemptions = await Redemption.find({ userId }).sort({ createdAt: -1 });
     res.json({ success: true, redemptions });
   } catch (err) {

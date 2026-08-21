@@ -40,7 +40,7 @@ exports.getMenu = async (req, res) => {
 exports.saveMenu = async (req, res) => {
   try {
     const { date, meals } = req.body;
-    const userId = req.user.id;
+    const userId = req.userId;
 
     if (!date || !meals) {
       return res.status(400).json({ success: false, message: 'Missing date or meals' });

@@ -45,6 +45,7 @@ const adminRoutes = require('./routes/admin');
 const registrationRoutes = require('./routes/registration');
 const menuRoutes = require('./routes/menu');
 const reportsRoutes = require('./routes/reports');
+const mealsRoutes = require('./routes/meals');
 
 // Import Seed
 const seedTestUsers = require('./seeds/createTestUsers');
@@ -63,6 +64,7 @@ app.use('/api/redemptions', redemptionRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/menu', menuRoutes);
 app.use('/api/reports', reportsRoutes);
+app.use('/api/meals', mealsRoutes);
 
 // 404 Handler
 app.use((req, res) => {
