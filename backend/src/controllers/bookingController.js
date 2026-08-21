@@ -80,7 +80,19 @@ exports.getBookings = async (req, res) => {
 exports.saveBooking = async (req, res) => {
   try {
     const { date, breakfast, lunch, snacks, dinner } = req.body;
-    const wallet = await Wallet.findOne({ userId: req.userId });
+    let wallet = await Wallet.findOne({ userId: req.userId });
+
+    // Create wallet if it doesn't exist
+    if (!wallet) {
+      wallet = new Wallet({
+        userId: req.userId,
+        breakfastTokens: 0,
+        lunchTokens: 0,
+        snacksTokens: 0,
+        dinnerTokens: 0
+      });
+      await wallet.save();
+    }
 
     let tokensNeeded = 0;
     if (breakfast) tokensNeeded++;
