@@ -13,7 +13,7 @@ class QRScannerScreen extends StatefulWidget {
   });
 
   @override
-  State<QRScannerScreenState> createState() => _QRScannerScreenState();
+  State<QRScannerScreen> createState() => _QRScannerScreenState();
 }
 
 class _QRScannerScreenState extends State<QRScannerScreen> {
