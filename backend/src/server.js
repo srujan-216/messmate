@@ -42,6 +42,7 @@ const bookingRoutes = require('./routes/booking');
 const walletRoutes = require('./routes/wallet');
 const redemptionRoutes = require('./routes/redemption');
 const adminRoutes = require('./routes/admin');
+const registrationRoutes = require('./routes/registration');
 
 // Import Seed
 const seedTestUsers = require('./seeds/createTestUsers');
@@ -53,6 +54,7 @@ app.get('/api/health', (req, res) => {
 
 // Mount Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/registration', registrationRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/wallet', walletRoutes);
 app.use('/api/redemptions', redemptionRoutes);
