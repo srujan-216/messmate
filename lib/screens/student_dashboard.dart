@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 import '../services/wallet_service.dart';
 import '../providers/app_provider.dart';
 import '../services/error_handler.dart';
-import '../widgets/branding.dart';
 import '../widgets/meal_wallet_card.dart';
 
 import 'student_menu_screen.dart';
@@ -368,11 +367,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 ],
               ),
 
-            const SizedBox(height: 28),
-
-            const Center(child: AppCredit()),
-
-            const SizedBox(height: 12),
+            const SizedBox(height: 32),
           ],
         ),
       ),

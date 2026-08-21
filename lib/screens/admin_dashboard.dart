@@ -17,8 +17,6 @@ import 'daily_bookings_screen.dart';
 import 'change_admin_password_screen.dart';
 import 'manage_registrations_screen.dart';
 
-import '../widgets/branding.dart';
-
 class AdminDashboard extends StatefulWidget {
   final String token;
 
@@ -266,7 +264,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
               onTap: () => _open(ReportsScreen(token: widget.token)),
             ),
 
-            const AppCredit(),
+            const SizedBox(height: 32),
           ],
         ),
       ),
