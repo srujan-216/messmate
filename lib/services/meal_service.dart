@@ -19,22 +19,36 @@ class MealService {
     "Sunday",
   ];
 
-  /// Backend returns dates as dd/MM/yyyy (IST). Work out the weekday name
-  /// so DisplayQRScreen still gets the `day` it expects.
-  static String _dayNameFrom(String? ddMMyyyy) {
-    if (ddMMyyyy == null) return "";
+  /// Backend returns dates as ISO (2026-08-22T00:00:00.000Z) or dd/MM/yyyy.
+  /// Work out the weekday name so DisplayQRScreen gets the `day` it expects.
+  static String _dayNameFrom(String? dateString) {
+    if (dateString == null || dateString.isEmpty) return "";
 
-    final parts = ddMMyyyy.split("/");
-    if (parts.length != 3) return "";
+    try {
+      DateTime date;
 
-    final day = int.tryParse(parts[0]);
-    final month = int.tryParse(parts[1]);
-    final year = int.tryParse(parts[2]);
+      // Try ISO format first (2026-08-22T00:00:00.000Z)
+      if (dateString.contains("T")) {
+        date = DateTime.parse(dateString);
+      } else {
+        // Try dd/MM/yyyy format
+        final parts = dateString.split("/");
+        if (parts.length != 3) return "";
 
-    if (day == null || month == null || year == null) return "";
+        final day = int.tryParse(parts[0]);
+        final month = int.tryParse(parts[1]);
+        final year = int.tryParse(parts[2]);
 
-    // DateTime.weekday: 1 = Monday ... 7 = Sunday
-    return _weekdays[DateTime(year, month, day).weekday - 1];
+        if (day == null || month == null || year == null) return "";
+        date = DateTime(year, month, day);
+      }
+
+      // DateTime.weekday: 1 = Monday ... 7 = Sunday
+      return _weekdays[date.weekday - 1];
+    } catch (e) {
+      print("Error parsing date: $dateString - $e");
+      return "";
+    }
   }
 
   static Future<Map<String, dynamic>> redeemMeal({
@@ -83,9 +97,13 @@ class MealService {
     );
 
     final data = jsonDecode(response.body);
+    print("🔵 generateMealQR response: $data");
 
     if (response.statusCode == 200 || response.statusCode == 201) {
       final session = data["session"] ?? {};
+      print("🔵 session object: $session");
+      print("🔵 qrCode value: ${session["qrCode"]}");
+
       final returnedDate = session["date"] ?? DateTime.now().toString();
 
       return {
@@ -102,6 +120,7 @@ class MealService {
       };
     }
 
+    print("🔴 generateMealQR failed with status ${response.statusCode}");
     return {
       "success": false,
       "message": data["message"] ?? "Something went wrong",

@@ -198,11 +198,30 @@ class _DisplayQRScreenState extends State<DisplayQRScreen> {
                     borderRadius: BorderRadius.circular(AppTheme.radius),
                     border: Border.all(color: AppTheme.hairline),
                   ),
-                  child: QrImageView(
-                    data: widget.qrToken,
-                    version: QrVersions.auto,
-                    size: 280,
-                  ),
+                  child: widget.qrToken.isEmpty
+                      ? const Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.error, size: 64, color: Colors.red),
+                            SizedBox(height: 16),
+                            Text("QR Code Error: Invalid data"),
+                          ],
+                        )
+                      : QrImageView(
+                          data: widget.qrToken,
+                          version: QrVersions.auto,
+                          size: 280,
+                          errorBuilder: (context, error) {
+                            return Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.error, size: 64, color: Colors.red),
+                                const SizedBox(height: 16),
+                                Text("QR Code Error: ${error.toString()}"),
+                              ],
+                            );
+                          },
+                        ),
                 ),
               ),
 

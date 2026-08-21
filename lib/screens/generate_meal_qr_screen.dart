@@ -443,47 +443,65 @@ class _GenerateMealQRScreenState
                     icon: const Icon(Icons.qr_code),
                     label: const Text("Generate QR"),
                     onPressed: () async {
-                      final qrResult = await MealService.generateMealQR(
-                        token: widget.token,
-                        mealType: mealValue,
-                      );
+                      try {
+                        final qrResult = await MealService.generateMealQR(
+                          token: widget.token,
+                          mealType: mealValue,
+                        );
 
-                      if (!context.mounted) return;
+                        if (!context.mounted) return;
 
-                      if (!mounted) return;
+                        if (!mounted) return;
 
-                      final qrMessenger = ScaffoldMessenger.of(context);
-                      final navigator = Navigator.of(context);
+                        final qrMessenger = ScaffoldMessenger.of(context);
+                        final navigator = Navigator.of(context);
 
-                      if (!qrResult["success"]) {
-                        qrMessenger.showSnackBar(
-                          SnackBar(
-                            content: Text(qrResult["message"]),
+                        if (!qrResult["success"]) {
+                          qrMessenger.showSnackBar(
+                            SnackBar(
+                              content: Text("Failed: ${qrResult["message"] ?? "Unknown error"}"),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                          return;
+                        }
+
+                        final session = qrResult["data"]?["mealSession"];
+                        if (session == null || session["qrToken"]?.toString().isEmpty ?? true) {
+                          qrMessenger.showSnackBar(
+                            const SnackBar(
+                              content: Text("Error: QR code not generated. Check backend response."),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                          return;
+                        }
+
+                        await navigator.push(
+                          MaterialPageRoute(
+                            builder: (_) => DisplayQRScreen(
+                              token: widget.token,
+                              sessionId: (session["sessionId"] ?? session["_id"])?.toString(),
+                              mealName: session["mealName"] ?? mealValue,
+                              qrToken: session["qrToken"].toString(),
+                              sessionDate: session["sessionDate"] ?? DateTime.now().toString(),
+                              day: session["day"] ?? "Today",
+                              redeemedCount: 0,
+                            ),
                           ),
                         );
-                        return;
-                      }
 
-                      final session = qrResult["data"]["mealSession"];
-
-                      await navigator.push(
-                        MaterialPageRoute(
-                          builder: (_) => DisplayQRScreen(
-                            token: widget.token,
-                            // Without this the socket never joins the room and the live
-                            // chit never moves -- it was missing at all four call sites.
-                            sessionId: (session["_id"] ?? session["sessionId"])?.toString(),
-                            mealName: session["mealName"],
-                            qrToken: session["qrToken"],
-                            sessionDate: session["sessionDate"],
-                            day: session["day"],
-                            redeemedCount: 0,
+                        if (!mounted) return;
+                        await loadMealStatuses();
+                      } catch (e) {
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text("Error: ${e.toString()}"),
+                            backgroundColor: Colors.red,
                           ),
-                        ),
-                      );
-
-                      if (!mounted) return;
-                      await loadMealStatuses();
+                        );
+                      }
                     },
                   ),
                 ),
