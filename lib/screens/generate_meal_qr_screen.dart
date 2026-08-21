@@ -467,7 +467,7 @@ class _GenerateMealQRScreenState
                         }
 
                         final session = qrResult["data"]?["mealSession"];
-                        if (session == null || session["qrToken"]?.toString().isEmpty ?? true) {
+                        if (session == null || (session["qrToken"]?.toString().isEmpty ?? true)) {
                           qrMessenger.showSnackBar(
                             const SnackBar(
                               content: Text("Error: QR code not generated. Check backend response."),

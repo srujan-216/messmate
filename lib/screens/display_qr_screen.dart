@@ -198,7 +198,7 @@ class _DisplayQRScreenState extends State<DisplayQRScreen> {
                     borderRadius: BorderRadius.circular(AppTheme.radius),
                     border: Border.all(color: AppTheme.hairline),
                   ),
-                  child: widget.qrToken.isEmpty
+                  child: widget.qrToken.trim().isEmpty
                       ? const Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -211,16 +211,6 @@ class _DisplayQRScreenState extends State<DisplayQRScreen> {
                           data: widget.qrToken,
                           version: QrVersions.auto,
                           size: 280,
-                          errorBuilder: (context, error) {
-                            return Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.error, size: 64, color: Colors.red),
-                                const SizedBox(height: 16),
-                                Text("QR Code Error: ${error.toString()}"),
-                              ],
-                            );
-                          },
                         ),
                 ),
               ),
