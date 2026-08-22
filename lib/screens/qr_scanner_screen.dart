@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../providers/app_provider.dart';
 import '../services/error_handler.dart';
+import '../services/permission_service.dart';
 
 /// QR Scanner screen
 /// - Mobile: Uses native camera with mobile_scanner
@@ -34,16 +35,25 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     _isMobile = !kIsWeb;
 
     if (_isMobile) {
+      // Log permission info for debugging
+      PermissionService.logPermissionDebugInfo();
+      print("📱 Initializing mobile camera controller...");
+      print("📱 Permission Status: ${PermissionService.getPermissionStatusDescription()}");
+
       try {
         controller = MobileScannerController(
           autoStart: true,
           returnImage: false,
         );
-        print("📱 Mobile camera controller initialized");
+        print("✅ Mobile camera controller initialized successfully");
+        print("📱 Camera will request permission when user opens scanner");
       } catch (e) {
-        print("❌ Error initializing camera: $e");
+        print("❌ Error initializing camera controller: $e");
+        print("❌ Stack trace: ${StackTrace.current}");
         _isMobile = false;
       }
+    } else {
+      print("🌐 Web platform detected - using manual QR input form");
     }
   }
 
